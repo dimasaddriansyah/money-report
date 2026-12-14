@@ -1,7 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { formatBalance, formatCurrency } from "../../../shared/utils/format.helper";
 import { getAccountsImg } from "../../../shared/utils/style.helper";
-import { getAccountStyle } from "../../transactions/utils/ui.helpers";
 
 type BudgetItem = {
   id: string;
@@ -25,53 +24,99 @@ export default function ComponentListBudgetDetail({
   hideBalance,
 }: Props) {
   const navigate = useNavigate();
+
   return (
-    <div className="m-4 flex flex-col gap-3">
-      {items.map((item) => (
-        <div
-          key={item.id}
-          onClick={() => navigate(`/budget/edit/${item.id}`)}
-          className="bg-white hover:bg-slate-50 border border-slate-200 rounded-xl cursor-pointer overflow-hidden">
-          <div className={`flex items-center justify-between p-4 border-0 gap-6 ${getAccountStyle(item.accountName)}`}>
-            <div className="flex items-center gap-4">
-              <img src={getAccountsImg(item.accountName)} alt={item.accountName} className="w-10 h-10 object-contain" />
-              <div className="flex flex-col">
-                <p className="text-xs text-slate-600">{item.accountName}</p>
-                <p className="text-sm font-medium text-black ">{item.remark}</p>
+    <section className="flex flex-col gap-2.5">
+      <div className="flex items-center justify-between">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+          Daftar Pos Anggaran ({items.length})
+        </h2>
+      </div>
+
+      <div className="flex flex-col gap-3">
+        {items.map((item) => {
+          const pct = Math.round(item.progress);
+
+          return (
+            <div
+              key={item.id}
+              onClick={() => navigate(`/budget/edit/${item.id}`)}
+              className="bg-white hover:bg-slate-50/70 border border-slate-200/80 rounded-2xl p-4 shadow-2xs cursor-pointer transition flex flex-col gap-3"
+            >
+              {/* Top Row: Account Icon, Remark, Status Badge */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center p-2 shrink-0">
+                    <img
+                      src={getAccountsImg(item.accountName)}
+                      alt={item.accountName}
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-xs font-bold text-slate-900 truncate">
+                      {item.remark || "Tanpa catatan"}
+                    </span>
+                    <span className="text-[11px] text-slate-400 truncate">
+                      {item.accountName}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span
+                    className={`rounded-md px-2 py-0.5 text-[10px] font-bold border ${
+                      item.isOverBudget
+                        ? "bg-rose-50 text-rose-600 border-rose-200"
+                        : "bg-slate-100 text-slate-800 border-slate-200/80"
+                    }`}
+                  >
+                    {item.isOverBudget ? `Over (${pct}%)` : `${pct}%`}
+                  </span>
+                </div>
+              </div>
+
+              {/* Monochrome Progress Bar */}
+              <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all duration-500 ${
+                    item.isOverBudget || pct >= 90 ? "bg-rose-600" : "bg-slate-900"
+                  }`}
+                  style={{ width: `${Math.min(100, item.progress)}%` }}
+                />
+              </div>
+
+              {/* Bottom 3-Column Metrics */}
+              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-left">
+                <div className="flex flex-col">
+                  <span className="text-[10px] text-slate-400">Anggaran</span>
+                  <span className="text-xs font-bold text-slate-900 tabular-nums truncate">
+                    {formatBalance(formatCurrency(item.amount), hideBalance)}
+                  </span>
+                </div>
+
+                <div className="flex flex-col">
+                  <span className="text-[10px] text-slate-400">Terpakai</span>
+                  <span className="text-xs font-bold text-rose-600 tabular-nums truncate">
+                    {formatBalance(formatCurrency(item.spent), hideBalance)}
+                  </span>
+                </div>
+
+                <div className="flex flex-col text-right">
+                  <span className="text-[10px] text-slate-400">Sisa</span>
+                  <span
+                    className={`text-xs font-bold tabular-nums truncate ${
+                      item.remaining < 0 ? "text-rose-600" : "text-emerald-600"
+                    }`}
+                  >
+                    {formatBalance(formatCurrency(item.remaining), hideBalance)}
+                  </span>
+                </div>
               </div>
             </div>
-            <span className={`rounded-lg px-2 py-1 text-xs font-semibold 
-              ${item.isOverBudget
-                ? "bg-red-100 text-red-600 border border-red-200"
-                : "bg-green-100 text-green-600 border border-green-200"}`}>
-              {item.isOverBudget ? "Over Budget" : "Safe"}
-            </span>
-          </div>
-          <div className="flex flex-col p-4 gap-2">
-            <div className="flex justify-between text-sm">
-              <span className="text-slate-600">Budget</span>
-              <span className="text-slate-600 tabular-nums">{formatBalance(formatCurrency(item.amount), hideBalance)}</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-slate-600">Spent</span>
-              <span className="font-medium text-red-500 tabular-nums">{formatBalance(formatCurrency(item.spent), hideBalance)}</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-slate-600">Remaining</span>
-              <span className="text-slate-600 tabular-nums">{formatBalance(formatCurrency(item.remaining), hideBalance)}</span>
-            </div>
-          </div>
-          <div className="mx-4 mb-4 relative overflow-hidden rounded-full bg-slate-100">
-            <div className={`py-1.5 ${item.isOverBudget ? "bg-red-500" : "bg-green-500"}`}
-              style={{ width: `${item.progress}%` }} />
-            <div className="absolute inset-0 flex items-center justify-center">
-              <span className={`text-[10px] font-semibold ${item.progress > 55 ? "text-white" : "text-black"}`}>
-                {item.progress.toFixed(0)}%
-              </span>
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }

@@ -19,7 +19,7 @@ export function useTransactionActions(refetch?: () => Promise<void>) {
       const id = await generateId({
         collection: COLLECTIONS.TRANSACTIONS,
         prefix: ID_PREFIX.TRANSACTION,
-        date: data.date
+        date: data.date,
       });
 
       const now = new Date();
@@ -109,10 +109,30 @@ export function useTransactionActions(refetch?: () => Promise<void>) {
     }
   }
 
+  async function deleteMultipleTransactions(ids: string[]) {
+    try {
+      setLoading(true);
+
+      await Promise.all(ids.map((id) => deleteTransactionService(id)));
+
+      await refetch?.();
+
+      return {
+        message: `${ids.length} transaksi berhasil dihapus`,
+      };
+    } catch (error) {
+      console.error("Delete multiple transactions failed:", error);
+      throw error;
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return {
     createTransaction,
     updateTransaction,
     deleteTransaction,
+    deleteMultipleTransactions,
     loading,
   };
 }

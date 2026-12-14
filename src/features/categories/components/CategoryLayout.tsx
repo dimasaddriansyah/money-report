@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 type Props = {
   title: string;  
   showBack?: boolean;
-  button?: { label: string; url: string; };
+  button?: { label: string; url?: string; onClick?: () => void; };
   breadcrumb: { label: string; path?: string }[];
   children: React.ReactNode;
 };
@@ -31,7 +31,13 @@ export default function CategoryLayout({ title, breadcrumb, button, showBack = f
           </div>
           {button && (
             <button
-              onClick={() => navigate(button.url)}
+              onClick={() => {
+                if (button.onClick) {
+                  button.onClick();
+                } else if (button.url) {
+                  navigate(button.url);
+                }
+              }}
               className="flex items-center px-5 py-2.5 gap-2 bg-black hover:bg-black/90 text-white text-sm font-medium rounded-lg cursor-pointer">
               <PlusSignIcon size={16} />
               <span>{button.label}</span>

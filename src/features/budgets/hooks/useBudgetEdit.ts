@@ -7,7 +7,7 @@ import type { Budget } from "../types/budget";
 export function useBudgetEdit(
   refetch?: () => Promise<void>
 ) {
-  const { updateBudget, loading } = useBudgetActions(refetch);
+  const { updateBudget, createBudget, loading } = useBudgetActions(refetch);
 
   const [amount, setAmount] = useState(0);
   const [amountInput, setAmountInput] = useState("");
@@ -28,9 +28,36 @@ export function useBudgetEdit(
     setAmountInput("");
   }
 
-  function open(budget: Budget) {
-    setAmount(budget.amount);
-    setAmountInput(formatNumber(budget.amount));
+  function open(budget?: Budget) {
+    if (budget) {
+      setAmount(budget.amount);
+      setAmountInput(formatNumber(budget.amount));
+    } else {
+      reset();
+    }
+  }
+
+  async function createPrimary(date: Date) {
+    if (amount <= 0) {
+      toast.error("Amount must be greater than 0");
+      return false;
+    }
+
+    try {
+      await createBudget({
+        date: normalizeDate(date),
+        accountId: null,
+        remark: "Budget",
+        amount,
+      });
+
+      toast.success("Budget created");
+      reset();
+      return true;
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to create budget");
+      return false;
+    }
   }
 
   async function save(budget: Budget) {
@@ -60,6 +87,7 @@ export function useBudgetEdit(
     amountInput,
     handleAmountChange,
     save,
+    createPrimary,
     open,
     reset,
   };

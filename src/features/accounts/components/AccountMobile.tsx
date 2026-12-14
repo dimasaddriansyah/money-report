@@ -6,17 +6,23 @@ import { toast } from "sonner";
 import EmptyState from "../../../shared/ui/EmptyState";
 import BottomSheet from "../../../shared/ui/BottomSheet";
 import ComponentAccountItem from "./ComponentAccountItem";
-import { ArrowLeft01Icon, Delete02Icon } from "hugeicons-react";
+import { ArrowLeft01Icon, Delete02Icon, PlusSignIcon } from "hugeicons-react";
 import ComponentAccountItemSkeleton from "./ComponentAccountItemSkeleton";
 
 type Props = {
   accounts: Account[];
   loading: boolean;
   refetch: () => Promise<void>;
+  onCreate?: () => void;
+  onEdit?: (account: Account) => void;
 };
 
 export default function AccountMobile({
-  accounts, loading, refetch
+  accounts,
+  loading,
+  refetch,
+  onCreate,
+  onEdit,
 }: Props) {
   const navigate = useNavigate();
 
@@ -58,13 +64,22 @@ export default function AccountMobile({
 
   return (
     <>
-      <div className="relative flex items-center p-5 border-b border-slate-100">
+      <div className="relative flex items-center justify-between p-5 border-b border-slate-100">
         <div
           onClick={() => navigate(-1)}
           className="flex p-2 bg-white hover:bg-slate-50 border border-slate-100 rounded-full cursor-pointer">
           <ArrowLeft01Icon size={20} />
         </div>
-        <span className="absolute left-1/2 -translate-x-1/2 font-semibold">Account List</span>
+        <span className="font-semibold text-base">Account List</span>
+        {onCreate ? (
+          <button
+            onClick={onCreate}
+            className="flex p-2 bg-black hover:bg-black/90 text-white rounded-full cursor-pointer">
+            <PlusSignIcon size={18} />
+          </button>
+        ) : (
+          <div className="w-9" />
+        )}
       </div>
       {isEmpty ? (
         <EmptyState
@@ -80,7 +95,13 @@ export default function AccountMobile({
               isOpen={activeSwipeId === row.id}
               onOpen={() => setActiveSwipeId(row.id)}
               onClose={() => setActiveSwipeId(null)}
-              onEdit={() => navigate(`/account/edit/${row.id}`)}
+              onEdit={() => {
+                if (onEdit) {
+                  onEdit(row);
+                } else {
+                  navigate(`/account/edit/${row.id}`);
+                }
+              }}
               onDelete={() => { setSelectedAccount(row); setOpen(true) }} />
           ))}
         </div>
@@ -99,7 +120,7 @@ export default function AccountMobile({
                 <Delete02Icon className="text-red-500" size={40} />
                 <div className="flex flex-col items-center">
                   <span className="font-semibold text-black text-base">Delete "{selectedAccount.name}"?</span>
-                  <span className="text-sm text-center w-70">Are you sure? Once deleted, this category and its data cannot be recovered.</span>
+                  <span className="text-sm text-center w-70">Are you sure? Once deleted, this account and its data cannot be recovered.</span>
                 </div>
               </div>
               : ""}

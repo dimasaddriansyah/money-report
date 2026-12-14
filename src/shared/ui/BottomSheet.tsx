@@ -6,6 +6,7 @@ interface BottomSheetProps {
   title?: string;
   children: React.ReactNode;
   hideDragHandle?: boolean;
+  contentClassName?: string;
 }
 
 export default function BottomSheet({
@@ -14,6 +15,7 @@ export default function BottomSheet({
   title,
   children,
   hideDragHandle = false,
+  contentClassName,
 }: BottomSheetProps) {
   const sheetRef = useRef<HTMLDivElement>(null);
 
@@ -79,7 +81,7 @@ export default function BottomSheet({
         </div>
 
         {/* CONTENT */}
-        <div className="pb-8 max-h-[60vh] overflow-y-auto no-scrollbar">
+        <div className={contentClassName || "pb-8 max-h-[60vh] overflow-y-auto no-scrollbar"}>
           {children}
         </div>
       </div>

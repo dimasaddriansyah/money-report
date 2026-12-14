@@ -25,45 +25,38 @@ export default function DashboardComponenChartCategoryExpense({
     return data.reduce((sum, item) => sum + item.value, 0);
   }, [data]);
 
-
   useEffect(() => {
     const timer = setTimeout(() => setReady(true), 50);
-
     return () => clearTimeout(timer);
   }, []);
 
-
   if (!ready) {
     return (
-      <div className="w-full h-75 flex items-center justify-center text-sm text-slate-400">
+      <div className="w-full h-52 flex items-center justify-center text-xs text-slate-400">
         Loading chart...
       </div>
     );
   }
 
-
   const option: EChartsOption = {
     tooltip: {
       trigger: "item",
-
       position: function (point) {
         return full
           ? [point[0] + 20, point[1] - 20]
           : [point[0] - 270, point[1] - 20];
       },
-
       formatter: (params: any) => {
         const name = params.name;
         const value = params.value;
         const percent = Math.round(params.percent ?? 0);
 
         return `
-          <div style="padding:4px">
-            <div style="font-weight:500">
+          <div style="padding:4px;font-size:12px;">
+            <div style="font-weight:600">
               ${name}
             </div>
-
-            <div style="margin-top:6px;display:flex;align-items:center;">
+            <div style="margin-top:4px;display:flex;align-items:center;">
               <span style="
                 width:8px;
                 height:8px;
@@ -72,17 +65,12 @@ export default function DashboardComponenChartCategoryExpense({
                 display:inline-block;
                 margin-right:6px;">
               </span>
-
-              <span>
-                Expenses
-              </span>
-
+              <span>Expenses</span>
               <span style="
                 margin-left:auto;
-                padding-left:20px;
-                font-weight:600;">
-                ${formatBalance(formatCurrency(value), hideBalance)}
-                (${percent}%)
+                padding-left:16px;
+                font-weight:700;">
+                ${formatBalance(formatCurrency(value), hideBalance)} (${percent}%)
               </span>
             </div>
           </div>
@@ -90,92 +78,70 @@ export default function DashboardComponenChartCategoryExpense({
       },
     },
 
-
     graphic: [
       {
         type: "text",
         left: "center",
-        top: full ? "41%" : "30%",
+        top: full ? "43%" : "32%",
         style: {
           text: "Total",
-          fill: "#64748B",
-          fontSize: 14,
+          fill: "#94A3B8",
+          fontSize: 11,
+          fontWeight: 500,
         },
       },
-
       {
         type: "text",
         left: "center",
-        top: full ? "50%" : "40%",
+        top: full ? "51%" : "41%",
         style: {
           text: formatBalance(
             formatCurrency(totalExpenses),
             hideBalance
           ),
-          fill: "#1E1E1E",
-          fontSize: 20,
+          fill: "#0F172A",
+          fontSize: 15,
           fontWeight: "bold",
         },
       },
     ],
 
-
     series: [
       {
         type: "pie",
-
         radius: ["65%", "100%"],
-
         center: ["50%", "50%"],
-
         ...(full
           ? {}
           : {
               startAngle: 180,
               endAngle: 360,
             }),
-
-
         padAngle: full ? 2 : 0,
-
-
         itemStyle: {
           borderRadius: full ? 8 : 0,
         },
-
-
-        // IMPORTANT:
-        // inject custom color ke ECharts
         data: data.map((item) => ({
           value: item.value,
           name: item.name,
-
           itemStyle: {
             color: item.color,
           },
         })),
-
-
         label: {
           show: true,
           position: "inside",
-
           formatter: (params: CallbackDataParams) => {
             const percent = Math.round(params.percent ?? 0);
-
             if (percent <= 5) {
               return "";
             }
-
             return `${percent}%`;
           },
-
           color: "#fff",
           fontWeight: 600,
-          fontSize: 12,
+          fontSize: 11,
         },
-
-
         labelLine: {
           show: false,
         },
@@ -183,13 +149,12 @@ export default function DashboardComponenChartCategoryExpense({
     ],
   };
 
-
   return (
     <div className="w-full">
       <ReactECharts
         option={option}
         style={{
-          height: 250,
+          height: 220,
           width: "100%",
         }}
         autoResize

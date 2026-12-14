@@ -1,4 +1,4 @@
-import { formatDateFull, formatCurrency } from "../../../../shared/utils/format.helper";
+import { formatDateFull, formatCurrency, formatBalance } from "../../../../shared/utils/format.helper";
 import type { Transaction } from "../../types/transaction";
 import ComponentTransactionItem from "./TransactionItemMobile";
 
@@ -32,24 +32,37 @@ export default function TransactionGroupMobile({
   setOpen,
 }: Props) {
   return (
-    <div>
-      <div className="flex justify-between px-4 py-3 bg-slate-100">
-        <span className="text-sm text-slate-500 font-semibold">{formatDateFull(group.date)}</span>
-        <span className="text-sm text-slate-500 font-semibold tabular-nums">{formatCurrency(group.totalExpense)}</span>
+    <div className="bg-white border-b border-slate-100 last:border-b-0">
+      <div className="flex items-center justify-between px-4 py-2.5 bg-slate-50/90 border-y border-slate-100/80">
+        <span className="text-[11px] text-slate-500 font-semibold tracking-wide">
+          {formatDateFull(group.date)}
+        </span>
+        {group.totalExpense > 0 && (
+          <span className="text-[11px] text-slate-500 font-semibold tabular-nums">
+            -{formatBalance(formatCurrency(group.totalExpense), hideBalance)}
+          </span>
+        )}
       </div>
-      {group.items.map((row) => (
-        <ComponentTransactionItem
-          key={row.id}
-          row={row}
-          accountMap={accountMap}
-          categoryMap={categoryMap}
-          hideBalance={hideBalance}
-          isOpen={activeSwipeId === row.id}
-          onOpen={() => setActiveSwipeId(row.id)}
-          onClose={() => setActiveSwipeId(null)}
-          onEdit={() => navigate(`/transaction/edit/${row.id}`)}
-          onDelete={() => { setSelectedTransaction(row); setOpen(true) }} />
-      ))}
+
+      <div>
+        {group.items.map((row) => (
+          <ComponentTransactionItem
+            key={row.id}
+            row={row}
+            accountMap={accountMap}
+            categoryMap={categoryMap}
+            hideBalance={hideBalance}
+            isOpen={activeSwipeId === row.id}
+            onOpen={() => setActiveSwipeId(row.id)}
+            onClose={() => setActiveSwipeId(null)}
+            onEdit={() => navigate(`/transaction/edit/${row.id}`)}
+            onDelete={() => {
+              setSelectedTransaction(row);
+              setOpen(true);
+            }}
+          />
+        ))}
+      </div>
     </div>
   );
 }

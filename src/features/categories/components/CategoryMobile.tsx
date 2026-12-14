@@ -6,17 +6,23 @@ import { toast } from "sonner";
 import EmptyState from "../../../shared/ui/EmptyState";
 import BottomSheet from "../../../shared/ui/BottomSheet";
 import ComponentCategoryItem from "./ComponentCategoryItem";
-import { ArrowLeft01Icon, Delete02Icon } from "hugeicons-react";
+import { ArrowLeft01Icon, Delete02Icon, PlusSignIcon } from "hugeicons-react";
 import ComponentCategoryItemSkeleton from "./ComponentCategoryItemSkeleton";
 
 type Props = {
   categories: Category[];
   loading: boolean;
   refetch: () => Promise<void>;
+  onCreate?: () => void;
+  onEdit?: (category: Category) => void;
 };
 
 export default function CategoryMobile({
-  categories, loading, refetch
+  categories,
+  loading,
+  refetch,
+  onCreate,
+  onEdit,
 }: Props) {
   const navigate = useNavigate();
   const isEmpty = categories.length === 0;
@@ -57,13 +63,22 @@ export default function CategoryMobile({
 
   return (
     <>
-      <div className="relative flex items-center p-5 border-b border-slate-100">
+      <div className="relative flex items-center justify-between p-5 border-b border-slate-100">
         <div
           onClick={() => navigate(-1)}
           className="flex p-2 bg-white hover:bg-slate-50 border border-slate-100 rounded-full cursor-pointer">
           <ArrowLeft01Icon size={20} />
         </div>
-        <span className="absolute left-1/2 -translate-x-1/2 font-semibold">Category List</span>
+        <span className="font-semibold text-base">Category List</span>
+        {onCreate ? (
+          <button
+            onClick={onCreate}
+            className="flex p-2 bg-black hover:bg-black/90 text-white rounded-full cursor-pointer">
+            <PlusSignIcon size={18} />
+          </button>
+        ) : (
+          <div className="w-9" />
+        )}
       </div>
       {isEmpty ? (
         <EmptyState
@@ -78,7 +93,13 @@ export default function CategoryMobile({
               isOpen={activeSwipeId === row.id}
               onOpen={() => setActiveSwipeId(row.id)}
               onClose={() => setActiveSwipeId(null)}
-              onEdit={() => navigate(`/category/edit/${row.id}`)}
+              onEdit={() => {
+                if (onEdit) {
+                  onEdit(row);
+                } else {
+                  navigate(`/category/edit/${row.id}`);
+                }
+              }}
               onDelete={() => { setSelectedCategory(row); setOpen(true) }} />
           ))}
         </div>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Transaction } from "../types/transaction";
 import { normalizeDate } from "../../../shared/utils/format.helper";
 import type { FormData } from "../utils/transaction.form.helper";
@@ -13,7 +13,7 @@ type FormState = {
   amount: number;
 };
 
-function getInitialForm(defaultValues?: Transaction): FormState {
+function getInitialForm(defaultValues?: Partial<Transaction> | Transaction): FormState {
   return {
     typeId: defaultValues?.typeId || "TP002",
     date:
@@ -33,10 +33,14 @@ function getInitialForm(defaultValues?: Transaction): FormState {
 }
 
 
-export function useTransactionForm(defaultValues?: Transaction) {
+export function useTransactionForm(defaultValues?: Partial<Transaction> | Transaction) {
   const [form, setForm] = useState<FormState>(() =>
     getInitialForm(defaultValues)
   );
+
+  useEffect(() => {
+    setForm(getInitialForm(defaultValues));
+  }, [defaultValues]);
 
   function setField<K extends keyof FormState>(
     key: K,

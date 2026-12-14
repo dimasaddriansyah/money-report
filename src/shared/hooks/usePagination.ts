@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 interface UsePaginationProps<T> {
   data: T[];
@@ -16,6 +16,12 @@ export function usePagination<T>({
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
   const currentPage = Math.min(page, totalPages);
 
+  useEffect(() => {
+    if (page > totalPages) {
+      setPage(totalPages);
+    }
+  }, [page, totalPages]);
+
   const paginatedData = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
     const end = currentPage * pageSize;
@@ -24,6 +30,7 @@ export function usePagination<T>({
 
   const startItem = totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1;
   const endItem = Math.min(currentPage * pageSize, totalItems);
+
   const pages = useMemo(() => {
     const delta = 2;
     const range: (number | string)[] = [];
@@ -47,14 +54,14 @@ export function usePagination<T>({
     });
   }, [currentPage, totalPages]);
 
-  const setCurrentPage = (p: number) => {
+  const setCurrentPage = useCallback((p: number) => {
     setPage(p);
-  };
+  }, []);
 
-  const handleSetPageSize = (size: number) => {
+  const handleSetPageSize = useCallback((size: number) => {
     setPageSize(size);
     setPage(1);
-  };
+  }, []);
 
   return {
     currentPage,
@@ -66,6 +73,6 @@ export function usePagination<T>({
     paginatedData,
     startItem,
     endItem,
-    pages
-  }
+    pages,
+  };
 }

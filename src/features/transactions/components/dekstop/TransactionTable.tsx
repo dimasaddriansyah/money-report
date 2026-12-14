@@ -11,7 +11,11 @@ type Props = {
   accountLookup: Record<string, string>;
   categoryLookup: Record<string, string>;
   hideBalance: boolean;
-  onEdit: (id: string) => void;
+  selectedIds?: string[];
+  isAllSelected?: boolean;
+  onSelectAll?: () => void;
+  onToggleSelect?: (id: string) => void;
+  onEdit: (transaction: Transaction) => void;
   onDelete: (transaction: Transaction) => void;
 };
 
@@ -22,86 +26,147 @@ export default function TransactionTable({
   accountLookup,
   categoryLookup,
   hideBalance,
+  selectedIds = [],
+  isAllSelected = false,
+  onSelectAll,
+  onToggleSelect,
   onEdit,
   onDelete,
 }: Props) {
+  const showCheckbox = !!onToggleSelect;
+
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm [&_th]:px-4 [&_th]:py-2 [&_td]:px-4 [&_td]:py-3">
-        <thead className="bg-slate-50">
-          <tr className="text-left text-slate-500 border-b border-slate-100">
+      <table className="w-full text-sm [&_th]:px-4 [&_th]:py-2.5 [&_td]:px-4 [&_td]:py-3">
+        <thead className="bg-slate-50/70">
+          <tr className="text-left text-xs font-semibold text-slate-500 border-b border-slate-100">
+            {showCheckbox && (
+              <th className="w-10 text-center">
+                <input
+                  type="checkbox"
+                  checked={isAllSelected}
+                  onChange={onSelectAll}
+                  className="w-4 h-4 rounded border-slate-300 text-slate-900 focus:ring-black accent-slate-900 cursor-pointer"
+                />
+              </th>
+            )}
             <th className="w-12">#</th>
             <th>Date</th>
+            <th>Activity / Remark</th>
             <th>Account</th>
-            <th>Category</th>
-            <th className="w-40 text-right">Nominal</th>
-            <th className="w-12 text-center">Action</th>
+            <th className="w-36 text-right">Nominal</th>
+            <th className="w-28 text-center">Status</th>
+            <th className="w-16 text-center">Action</th>
           </tr>
         </thead>
 
         <tbody>
           {transactions.map((row, index) => {
+            const isSelected = selectedIds.includes(row.id);
             const typeConfig = getTypeDisplay(row.typeId);
             const amountConfig = getAmountDisplay(row);
             const categoryName = getCategoryName(row.categoryId, categoryLookup);
             const isSpecialRemark = /\[.*?\]/.test(row.remark || "");
 
+            const badgeStyle =
+              row.typeId === "TP001"
+                ? "bg-emerald-50 text-emerald-700 border-emerald-200/60"
+                : row.typeId === "TP002"
+                ? "bg-rose-50 text-rose-700 border-rose-200/60"
+                : "bg-blue-50 text-blue-700 border-blue-200/60";
+
             return (
               <tr
                 key={row.id}
-                className={`border-b border-slate-50 hover:bg-slate-50 transition
-                  ${isSpecialRemark ? "bg-red-50" : "bg-white"}`}>
-                <td className="text-slate-500 font-medium">{(page - 1) * limit + index + 1}</td>
+                className={`${
+                  isSelected
+                    ? "bg-slate-50/90 font-medium"
+                    : isSpecialRemark
+                    ? "bg-red-50/50"
+                    : "bg-white"
+                } border-b border-slate-100 hover:bg-slate-50/80 transition`}
+              >
+                {showCheckbox && (
+                  <td className="text-center" onClick={(e) => e.stopPropagation()}>
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() => onToggleSelect?.(row.id)}
+                      className="w-4 h-4 rounded border-slate-300 text-slate-900 focus:ring-black accent-slate-900 cursor-pointer"
+                    />
+                  </td>
+                )}
+                <td className="text-slate-400 font-medium text-xs">{(page - 1) * limit + index + 1}</td>
                 <td>
                   <div className="flex flex-col">
-                    <span className="font-medium text-black">{formatDateDay(row.date)}</span>
-                    <span className="text-slate-400">{formatDateTime(row.date)}</span>
+                    <span className="text-slate-900 font-medium text-xs">{formatDateDay(row.date)}</span>
+                    <span className="text-[11px] text-slate-400">{formatDateTime(row.date) || "-"}</span>
                   </div>
                 </td>
 
                 <td>
-                  <div className="flex flex-col gap-1.5">
-                    {getAccountDisplay(row, accountLookup).map(
-                      (name, index) => (
-                        <div
-                          key={`${row.id}-${name}-${index}`}
-                          className="flex items-center gap-1.5">
-                          {index > 0 && (<span className="text-slate-400">→</span>)}
-                          <img src={getAccountsImg(name)} alt={name} className="w-8 h-8 object-contain" />
-                          <span className="font-medium">{name}</span>
-                        </div>
-                      )
-                    )}
-                  </div>
-                </td>
-
-                <td>
-                  <div className="flex items-center gap-3.5">
-                    <img src={getCategoriesImg(categoryName)} alt={categoryName} className="w-8 h-8 object-contain" />
-                    <div className="flex flex-col">
-                      <span className="font-medium text-black">{row.remark || "-"}</span>
-                      <span className="text-slate-400">{categoryName}</span>
+                  <div className="flex items-center gap-3">
+                    <img
+                      src={getCategoriesImg(categoryName)}
+                      alt={categoryName}
+                      className="w-7 h-7 object-contain shrink-0"
+                    />
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-slate-900 font-medium text-xs truncate">
+                        {row.remark || "-"}
+                      </span>
+                      <span className="text-[11px] text-slate-400 truncate">{categoryName}</span>
                     </div>
                   </div>
                 </td>
 
+                <td>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {getAccountDisplay(row, accountLookup).map((name, idx, arr) => (
+                      <span key={idx} className="flex items-center gap-1.5 text-xs text-slate-700">
+                        <img
+                          src={getAccountsImg(name)}
+                          alt={name}
+                          className="w-6 h-6 object-contain"
+                        />
+                        <span className="font-medium text-xs">{name}</span>
+                        {idx < arr.length - 1 && (
+                          <span className="text-slate-400 text-xs">→</span>
+                        )}
+                      </span>
+                    ))}
+                  </div>
+                </td>
+
                 <td className={`text-right ${amountConfig.className}`}>
-                  <span>{formatBalance(amountConfig.label, hideBalance)}</span>
-                  <div className={`text-xs capitalize ${typeConfig.className}`}>{typeConfig.label}</div>
+                  <span className="font-semibold text-xs tabular-nums">
+                    {formatBalance(amountConfig.label, hideBalance)}
+                  </span>
+                </td>
+
+                <td className="text-center">
+                  <span
+                    className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${badgeStyle}`}
+                  >
+                    {typeConfig.label}
+                  </span>
                 </td>
 
                 <td>
-                  <div className="flex gap-2">
+                  <div className="flex items-center justify-center gap-1.5">
                     <button
-                      onClick={() => onEdit(row.id)}
-                      className="p-2 cursor-pointer rounded-xl bg-amber-50 hover:bg-amber-200 border border-amber-100">
-                      <NoteEditIcon className="h-5 w-5 text-amber-500" />
+                      onClick={() => onEdit(row)}
+                      className="p-1.5 hover:bg-amber-50 text-slate-400 hover:text-amber-600 rounded-lg transition cursor-pointer"
+                      title="Edit transaction"
+                    >
+                      <NoteEditIcon className="w-4 h-4" />
                     </button>
-
                     <button
                       onClick={() => onDelete(row)}
-                      className="p-2 cursor-pointer rounded-xl bg-red-50 hover:bg-red-200 border border-red-100">
-                      <Delete02Icon className="h-5 w-5 text-red-500" />
+                      className="p-1.5 hover:bg-red-50 text-slate-400 hover:text-red-600 rounded-lg transition cursor-pointer"
+                      title="Delete transaction"
+                    >
+                      <Delete02Icon className="w-4 h-4" />
                     </button>
                   </div>
                 </td>
@@ -110,6 +175,6 @@ export default function TransactionTable({
           })}
         </tbody>
       </table>
-    </div >
+    </div>
   );
 }

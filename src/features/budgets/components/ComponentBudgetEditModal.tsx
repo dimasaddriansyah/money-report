@@ -7,6 +7,8 @@ import type { Budget } from "../types/budget";
 type Props = {
   open: boolean;
   budget?: Budget;
+  isCreate?: boolean;
+  periodLabel?: string;
   amount: number;
   amountInput: string;
   loading: boolean;
@@ -18,6 +20,8 @@ type Props = {
 export default function ComponentBudgetEditModal({
   open,
   budget,
+  isCreate = false,
+  periodLabel,
   amount,
   amountInput,
   loading,
@@ -25,28 +29,37 @@ export default function ComponentBudgetEditModal({
   onSubmit,
   onClose,
 }: Props) {
-  if (!open || !budget) {
+  if (!open || (!budget && !isCreate)) {
     return null;
   }
 
+  const title = isCreate
+    ? `Set Total Budget ${periodLabel ? `(${periodLabel})` : ""}`
+    : `Edit Budget ${budget ? formatDateMonthRange(budget.date) : periodLabel ?? ""}`;
+
+  const textButton = isCreate ? "Set Budget" : "Update";
+
   return (
     <Modal
-      title={`Edit Budget ${formatDateMonthRange(budget.date)}`}
-      textButton="Update"
+      title={title}
+      textButton={textButton}
       loading={loading}
       onSubmit={onSubmit}
       onClose={onClose}>
       <div id="amount" className="flex-1 p-4">
-        <label className="block text-sm font-medium text-black mb-1">Amount</label>
+        <label className="block text-sm font-medium text-black mb-1">Total Budget Amount</label>
         <div className="relative flex items-center justify-center">
-          <div className="absolute left-4 pointer-events-none"><DollarCircleIcon className="text-slate-400" size={20} /></div>
+          <div className="absolute left-4 pointer-events-none">
+            <DollarCircleIcon className="text-slate-400" size={20} />
+          </div>
           <input
             inputMode="numeric"
             value={amountInput}
             onChange={onAmountChange}
-            className={`block w-full ps-13 pe-3 py-2.5 text-base rounded-xl border  border-slate-300 focus:outline-none focus:ring-2 focus:ring-black placeholder:text-slate-400 transition appearance-none
+            autoFocus
+            className={`block w-full ps-13 pe-3 py-2.5 text-base rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-black placeholder:text-slate-400 transition appearance-none
               ${amount ? "text-black" : "text-slate-400"}`}
-            placeholder="Input transaction amount" />
+            placeholder="Input budget amount (e.g. 5.000.000)" />
         </div>
       </div>
     </Modal>

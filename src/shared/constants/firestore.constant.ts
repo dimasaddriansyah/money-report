@@ -3,6 +3,7 @@ export const COLLECTIONS = {
   CATEGORIES: "categories",
   BUDGETS: "budgets",
   TRANSACTIONS: "transactions",
+  RECURRING: "recurring_transactions",
 } as const;
 
 export const ID_PREFIX = {
@@ -10,4 +11,5 @@ export const ID_PREFIX = {
   CATEGORY: "CAT",
   BUDGET: "BUD",
   TRANSACTION: "TRX",
+  RECURRING: "REC",
 } as const;

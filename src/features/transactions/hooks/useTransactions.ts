@@ -26,6 +26,15 @@ export function useTransactions() {
 
   useEffect(() => {
     loadTransactions();
+
+    const handleSync = () => {
+      loadTransactions();
+    };
+
+    window.addEventListener("app:transactions-updated", handleSync);
+    return () => {
+      window.removeEventListener("app:transactions-updated", handleSync);
+    };
   }, [loadTransactions]);
 
   return {

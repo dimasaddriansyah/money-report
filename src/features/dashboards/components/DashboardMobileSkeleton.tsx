@@ -2,66 +2,77 @@ import Skeleton from "react-loading-skeleton";
 
 export default function DashboardMobileSkeleton() {
   return (
-    <div className="bg-white">
-      <div className="px-4 py-10 bg-slate-50">
-        <Skeleton width={100} height={20} />
-        <Skeleton width={220} height={32} />
+    <div className="min-h-screen bg-slate-50/70 pb-8">
+      {/* Hero Skeleton */}
+      <div className="px-4 pt-8 pb-6 bg-slate-900 rounded-b-3xl">
+        <div className="flex flex-col gap-5">
+          <div className="flex justify-between items-center">
+            <div>
+              <Skeleton width={80} height={12} baseColor="#1e293b" highlightColor="#334155" />
+              <Skeleton width={120} height={18} baseColor="#1e293b" highlightColor="#334155" />
+            </div>
+            <Skeleton width={100} height={28} borderRadius={999} baseColor="#1e293b" highlightColor="#334155" />
+          </div>
+
+          <div>
+            <Skeleton width={70} height={12} baseColor="#1e293b" highlightColor="#334155" />
+            <Skeleton width={200} height={30} baseColor="#1e293b" highlightColor="#334155" />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <Skeleton height={56} borderRadius={16} baseColor="#1e293b" highlightColor="#334155" />
+            <Skeleton height={56} borderRadius={16} baseColor="#1e293b" highlightColor="#334155" />
+          </div>
+        </div>
       </div>
 
-      <div className="px-4 py-2 flex flex-col gap-1">
-        <Skeleton width={120} height={20} />
-        <div className="flex gap-4 overflow-hidden">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div
-              key={i}
-              className="min-w-60 p-4 flex gap-4 bg-white rounded-xl border border-slate-200 ">
-              <Skeleton width={32} height={32} borderRadius={8} />
-              <div className="flex flex-col">
-                <Skeleton width={100} height={20} />
-                <Skeleton width={60} height={20} />
+      {/* Main Content Skeleton */}
+      <div className="flex flex-col gap-4 px-4 pt-4">
+        <div className="flex flex-col gap-2">
+          <Skeleton width={130} height={16} />
+          <div className="flex gap-2.5 overflow-hidden">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div
+                key={i}
+                className="min-w-[170px] p-3.5 bg-white rounded-2xl border border-slate-200/80"
+              >
+                <div className="flex items-center gap-2">
+                  <Skeleton width={32} height={32} borderRadius={12} />
+                  <Skeleton width={70} height={14} />
+                </div>
+                <div className="mt-2 pt-2 border-t border-slate-100">
+                  <Skeleton width={100} height={16} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-4">
+          <div className="flex justify-between items-center">
+            <Skeleton width={130} height={18} />
+            <Skeleton width={120} height={30} borderRadius={12} />
+          </div>
+          <Skeleton className="mt-4" height={200} borderRadius={12} />
+        </section>
+
+        <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
+          {Array.from({ length: 5 }).map((_, index) => (
+            <div key={index} className="border-b border-slate-100 p-3.5">
+              <div className="flex items-center gap-3">
+                <Skeleton width={40} height={40} borderRadius={12} />
+                <div className="flex-1">
+                  <div className="flex justify-between">
+                    <Skeleton width={130} height={15} />
+                    <Skeleton width={80} height={15} />
+                  </div>
+                  <Skeleton className="mt-1" width={90} height={12} />
+                </div>
               </div>
             </div>
           ))}
         </div>
       </div>
-
-      <section className="m-4 rounded-xl border border-slate-200 bg-white p-4">
-        <div className="flex justify-between">
-          <Skeleton width={130} height={20} />
-          <Skeleton width={90} height={34} />
-        </div>
-        <Skeleton
-          className="mt-5"
-          height={220}
-          borderRadius={12} />
-      </section>
-
-      <div className="bg-white">
-        {Array.from({ length: 5 }).map((_, index) => (
-          <div
-            key={index}
-            className="border-b border-slate-100 p-4">
-            <div className="flex gap-3">
-              <Skeleton
-                circle
-                width={40}
-                height={40} />
-              <div className="flex-1">
-                <div className="flex justify-between">
-                  <Skeleton width={150} height={18} />
-                  <Skeleton width={80} height={18} />
-                </div>
-                <Skeleton
-                  className="mt-2"
-                  width={100}
-                  height={14} />
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="p-4"><Skeleton height={42} borderRadius={12} /></div>
     </div>
   );
 }

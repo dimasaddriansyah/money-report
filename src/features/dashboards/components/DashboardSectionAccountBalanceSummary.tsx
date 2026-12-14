@@ -2,7 +2,6 @@ import { useBalance } from "../../../shared/context/BalanceContext";
 import { formatBalance, formatCurrency } from "../../../shared/utils/format.helper";
 import type { Account } from "../../accounts/types/account";
 import { getAccountsImg } from "../../../shared/utils/style.helper";
-import { getAccountStyle } from "../../transactions/utils/ui.helpers";
 
 type AccountWithBalance = Account & {
   balance: number;
@@ -17,25 +16,33 @@ export default function DashboardSectionAccountBalanceSummary({
 }: Props) {
   const { hideBalance } = useBalance();
 
+  const rowClass = accounts.length > 4 ? "grid-rows-2" : "grid-rows-1";
+
   return (
-    <div className="min-w-0 overflow-x-auto no-scrollbar">
-      <div className="grid grid-rows-3 sm:grid-rows-2 grid-flow-col auto-cols-[240px] gap-4 w-max">
+    <div className="min-w-0 overflow-x-auto no-scrollbar -mx-4 px-4">
+      <div className={`grid ${rowClass} grid-flow-col auto-cols-[170px] gap-2.5 w-max`}>
         {accounts.map((row) => (
           <div
             key={row.id}
-            className="h-full flex items-center bg-white hover:bg-slate-100 rounded-lg border border-slate-100 cursor-pointer overflow-hidden">
-            {/* Left - Image */}
-            <div
-              className={`w-16 h-full min-h-20 flex items-center justify-center shrink-0 border-0 ${getAccountStyle(row.name)}`}>
-              <img src={getAccountsImg(row.name)} alt={row.name} className="w-8 h-8 object-contain" />
+            className="flex flex-col justify-between p-3.5 bg-white hover:bg-slate-50 rounded-2xl border border-slate-200/80 shadow-2xs transition cursor-pointer"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center shrink-0 p-1.5">
+                <img
+                  src={getAccountsImg(row.name)}
+                  alt={row.name}
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <span className="text-xs font-medium text-slate-500 truncate">
+                {row.name}
+              </span>
             </div>
 
-            {/* Right - Balance & Account Name */}
-            <div className="flex flex-col text-sm p-4 min-w-0">
-              <span className="font-semibold tabular-nums truncate">
+            <div className="mt-2.5 pt-2 border-t border-slate-100/80">
+              <span className="text-xs font-bold text-slate-900 tabular-nums block truncate">
                 {formatBalance(formatCurrency(row.balance), hideBalance)}
               </span>
-              <span className="text-slate-500 truncate">{row.name}</span>
             </div>
           </div>
         ))}

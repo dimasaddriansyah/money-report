@@ -86,10 +86,30 @@ export function useAccountActions(refetch?: () => Promise<void>) {
     }
   }
 
+  async function deleteMultipleAccounts(ids: string[]) {
+    try {
+      setLoading(true);
+
+      await Promise.all(ids.map((id) => deleteAccountService(id)));
+
+      await refetch?.();
+
+      return {
+        message: `${ids.length} rekening berhasil dihapus`,
+      };
+    } catch (error) {
+      console.error("Delete multiple accounts failed:", error);
+      throw error;
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return {
     createAccount,
     updateAccount,
     deleteAccount,
+    deleteMultipleAccounts,
     loading,
   };
 }

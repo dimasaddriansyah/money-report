@@ -10,9 +10,10 @@ type Props = {
     dates: string[];
     amounts: number[];
   };
+  height?: number;
 };
 
-export default function DashboardComponentChartDailyExpense({ data }: Props) {
+export default function DashboardComponentChartDailyExpense({ data, height = 400 }: Props) {
   const { hideBalance } = useBalance();
   const [ready, setReady] = useState(false);
 
@@ -66,6 +67,26 @@ export default function DashboardComponentChartDailyExpense({ data }: Props) {
       data: data.dates,
       axisLine: { show: false },
       axisTick: { show: false },
+      axisLabel: {
+        fontSize: 10,
+        color: "#94a3b8",
+        interval: data.dates.length > 15 ? 4 : 0,
+        formatter: (val: string) => {
+          return val
+            .replace("November", "Nov")
+            .replace("January", "Jan")
+            .replace("February", "Feb")
+            .replace("March", "Mar")
+            .replace("April", "Apr")
+            .replace("May", "May")
+            .replace("June", "Jun")
+            .replace("July", "Jul")
+            .replace("August", "Aug")
+            .replace("September", "Sep")
+            .replace("October", "Oct")
+            .replace("December", "Dec");
+        },
+      },
     },
 
     yAxis: {
@@ -90,8 +111,8 @@ export default function DashboardComponentChartDailyExpense({ data }: Props) {
         moveOnMouseMove: true, // drag mouse
         moveOnMouseWheel: true, // scroll = geser (bukan zoom)
 
-        start: 10,
-        end: 100, // window yang ditampilkan (misal 30%)
+        start: 0,
+        end: 100,
       },
     ],
 
@@ -121,7 +142,7 @@ export default function DashboardComponentChartDailyExpense({ data }: Props) {
         <div className="w-full">
           <ReactECharts
             option={option}
-            style={{ height: 400, width: "100%" }}
+            style={{ height, width: "100%" }}
             autoResize />
         </div>
       )}

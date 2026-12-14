@@ -1,41 +1,37 @@
 import { useMemo, useState } from "react";
+import { useAuth } from "../../auth/hooks/useAuth";
+import { getPeriod } from "../utils/date.helper";
 
-function getPeriod(date: Date) {
-  const year = date.getFullYear();
-  const month = date.getMonth();
-  const day = date.getDate();
+export function useTransactionPeriod(allowFuture = false, customStartDay?: number) {
+  const { periodStartDay: userStartDay } = useAuth();
+  const startDay = customStartDay ?? userStartDay ?? 25;
 
-  const start =
-    day >= 25
-      ? new Date(year, month, 25, 0, 0, 0, 0)
-      : new Date(year, month - 1, 25, 0, 0, 0, 0);
-
-  const end =
-    day >= 25
-      ? new Date(year, month + 1, 24, 23, 59, 59, 999)
-      : new Date(year, month, 24, 23, 59, 59, 999);
-
-  return { start, end };
-}
-
-export function useTransactionPeriod(allowFuture = false) {
-  const [currentDate, setCurrentDate] = useState(new Date());
+  const [currentDate, setCurrentDate] = useState(() => new Date());
 
   const { start, end } = useMemo(
-    () => getPeriod(currentDate),
-    [currentDate]
+    () => getPeriod(currentDate, startDay),
+    [currentDate, startDay]
   );
 
   const today = new Date();
-  const currentPeriod = getPeriod(today);
+  const currentPeriod = useMemo(
+    () => getPeriod(today, startDay),
+    [startDay]
+  );
 
   const isCurrentPeriod =
     start.getTime() === currentPeriod.start.getTime() &&
     end.getTime() === currentPeriod.end.getTime();
 
-  const nextPeriodDate = new Date(today);
-  nextPeriodDate.setMonth(nextPeriodDate.getMonth() + 1);
-  const nextPeriod = getPeriod(nextPeriodDate);
+  const nextPeriodDate = useMemo(
+    () => new Date(currentPeriod.end.getTime() + 2 * 24 * 60 * 60 * 1000),
+    [currentPeriod.end]
+  );
+
+  const nextPeriod = useMemo(
+    () => getPeriod(nextPeriodDate, startDay),
+    [nextPeriodDate, startDay]
+  );
 
   const isMaxPeriod =
     start.getTime() === nextPeriod.start.getTime() &&
@@ -47,18 +43,14 @@ export function useTransactionPeriod(allowFuture = false) {
     if (allowFuture && isMaxPeriod) return;
 
     setCurrentDate(() => {
-      const d = new Date(start);
-      d.setMonth(d.getMonth() + 1);
-      return d;
+      return new Date(end.getTime() + 2 * 24 * 60 * 60 * 1000);
     });
   };
 
   // ⏮ Previous Period
   const prev = () => {
     setCurrentDate(() => {
-      const d = new Date(start);
-      d.setMonth(d.getMonth() - 1);
-      return d;
+      return new Date(start.getTime() - 2 * 24 * 60 * 60 * 1000);
     });
   };
 

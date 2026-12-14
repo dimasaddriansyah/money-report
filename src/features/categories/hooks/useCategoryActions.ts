@@ -86,10 +86,30 @@ export function useCategoryActions(refetch?: () => Promise<void>) {
     }
   }
 
+  async function deleteMultipleCategories(ids: string[]) {
+    try {
+      setLoading(true);
+
+      await Promise.all(ids.map((id) => deleteCategoryService(id)));
+
+      await refetch?.();
+
+      return {
+        message: `${ids.length} kategori berhasil dihapus`,
+      };
+    } catch (error) {
+      console.error("Delete multiple categories failed:", error);
+      throw error;
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return {
     createCategory,
     updateCategory,
     deleteCategory,
+    deleteMultipleCategories,
     loading,
   };
 }

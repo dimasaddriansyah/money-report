@@ -50,7 +50,7 @@ export default function ComponentBudgetTransferModal({
           </div>
         ))}
 
-        <div className="flex justify-between bg-slate-50 p-4 text-sm font-semibold">
+        <div className="flex justify-between bg-slate-50 p-4 text-sm font-semibold rounded-b-2xl">
           <span>Total</span>
           <span className="tabular-nums">{formatBalance(formatCurrency(budget.total), hideBalance)}</span>
         </div>

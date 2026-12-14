@@ -1,5 +1,4 @@
 import { Routes, Route } from "react-router-dom";
-import Settings from "../pages/Settings";
 import { lazy } from "react";
 import AccountCreatePage from "../features/accounts/pages/AccountCreatePage";
 import AccountEditPage from "../features/accounts/pages/AccountEditPage";
@@ -17,6 +16,7 @@ import TransactionGenerateFormPage from "../features/transactions/pages/Transact
 import MigratePage from "../features/migrate/MigratePage";
 import RegisterPage from "../features/auth/pages/RegisterPage";
 import LoginPage from "../features/auth/pages/LoginPage";
+import SettingPage from "../features/settings/pages/SettingPage";
 
 const DashboardPage = lazy(() => import("../features/dashboards/pages/DashboardPage"));
 
@@ -28,7 +28,7 @@ export default function AppRoutes() {
       <Route path="/register" element={<RegisterPage />} />
       {/* CONTENT */}
       <Route path="/dashboard" element={<DashboardPage />} />
-      <Route path="/settings" element={<Settings />} />
+      <Route path="/settings" element={<SettingPage />} />
       <Route path="/transactions" element={<TransactionPage />} />
       <Route path="/transaction/generate/form" element={<TransactionGenerateFormPage />} />
       <Route path="/transaction/create" element={<TransactionCreatePage />} />

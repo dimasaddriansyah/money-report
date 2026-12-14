@@ -21,7 +21,12 @@ export function getAccountDisplay(
   if (!config) return ["-"];
 
   return config.fields.map((field) => {
-    const id = row[field]?.trim();
+    let id = row[field]?.trim();
+    if (!id && row.typeId === "TP001" && row.fromAccountId) {
+      id = row.fromAccountId.trim();
+    } else if (!id && row.typeId === "TP002" && row.toAccountId) {
+      id = row.toAccountId.trim();
+    }
     return id ? accountMap[id] ?? id : "-";
   });
 }
